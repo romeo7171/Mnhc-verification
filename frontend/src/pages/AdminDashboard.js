@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { Users, Edit, Trash2, Eye, Plus, Search, RefreshCw, Shield, CheckCircle, XCircle, Copy, Check } from "lucide-react";
+import { Users, Edit, Trash2, Eye, Plus, Search, RefreshCw, Shield, CheckCircle, XCircle, Copy, Check, LogOut } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -71,6 +71,14 @@ const AdminDashboard = () => {
     setTimeout(() => setCopiedSlug(null), 2000);
   };
 
+  const handleLogout = () => {
+    if (window.confirm("Are you sure you want to logout?")) {
+      sessionStorage.removeItem("adminAuthenticated");
+      sessionStorage.removeItem("adminUser");
+      navigate("/admin/login");
+    }
+  };
+
   const getProfileUrl = (slug) => {
     return `${window.location.origin}/employee/${slug}`;
   };
@@ -100,6 +108,13 @@ const AdminDashboard = () => {
                 <p className="text-xs text-gray-600 font-semibold">Employee Management System</p>
               </div>
             </div>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold shadow-md"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden md:inline">Logout</span>
+            </button>
           </div>
         </div>
       </header>
