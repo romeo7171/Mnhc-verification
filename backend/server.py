@@ -13,6 +13,10 @@ import uuid
 from datetime import datetime, timezone
 import shutil
 import secrets
+import mimetypes
+
+# Initialize mimetypes
+mimetypes.init()
 
 
 ROOT_DIR = Path(__file__).parent
@@ -120,6 +124,22 @@ async def upload_image(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
 
+# Serve uploaded images
+@app.get("/uploads/{filename}")
+async def serve_uploaded_file(filename: str):
+    """Serve uploaded images with correct content type"""
+    file_path = UPLOAD_DIR / filename
+    
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    # Get MIME type
+    mime_type, _ = mimetypes.guess_type(str(file_path))
+    if mime_type is None:
+        mime_type = "application/octet-stream"
+    
+    return FileResponse(file_path, media_type=mime_type)
+
 # Employee routes
 @api_router.get("/employees", response_model=List[Employee])
 async def get_all_employees():
@@ -216,9 +236,7 @@ async def get_status_checks():
 # Include the router in the main app
 app.include_router(api_router)
 
-# Mount uploads directory for serving images
-app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
-
+# CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,

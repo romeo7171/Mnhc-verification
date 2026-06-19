@@ -140,6 +140,10 @@ const EmployeeProfile = () => {
                   src={employee.photo_url}
                   alt={employee.full_name}
                   data-testid="employee-photo"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(employee.full_name) + '&size=200&background=10b981&color=fff&bold=true';
+                  }}
                   className="w-48 h-48 rounded-xl object-cover border-4 border-emerald-300 shadow-lg"
                 />
                 {employee.verified && (

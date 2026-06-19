@@ -229,6 +229,10 @@ const AdminDashboard = () => {
                         <img
                           src={employee.photo_url}
                           alt={employee.full_name}
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(employee.full_name) + '&size=80&background=10b981&color=fff';
+                          }}
                           className="w-12 h-12 rounded-lg object-cover border-2 border-emerald-200"
                         />
                       </td>

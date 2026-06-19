@@ -44,6 +44,19 @@ const AddEmployee = () => {
     const file = e.target.files[0];
     if (!file) return;
 
+    // Check file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size too large! Maximum 5MB allowed.");
+      return;
+    }
+
+    // Check file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      alert("Only JPG, PNG, and WEBP images are allowed!");
+      return;
+    }
+
     // Preview
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -60,9 +73,16 @@ const AddEmployee = () => {
       const response = await axios.post(`${API}/upload-image`, formDataUpload, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      setFormData(prev => ({ ...prev, photo_url: `${BACKEND_URL}${response.data.url}` }));
+      
+      // IMPORTANT: Use BACKEND_URL for the full path
+      const fullImageUrl = `${BACKEND_URL}${response.data.url}`;
+      setFormData(prev => ({ ...prev, photo_url: fullImageUrl }));
+      
+      console.log("Image uploaded successfully:", fullImageUrl);
     } catch (error) {
-      alert("Image upload failed: " + error.message);
+      console.error("Upload error:", error);
+      alert("Image upload failed: " + (error.response?.data?.detail || error.message));
+      setImagePreview(null);
     } finally {
       setUploadingImage(false);
     }
