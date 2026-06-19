@@ -37,6 +37,19 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Initialize database indexes on startup
+async def init_db():
+    """Initialize database indexes for performance"""
+    try:
+        # Create indexes for better query performance
+        await db.employees.create_index("slug", unique=True)
+        await db.employees.create_index("created_at")
+        await db.employees.create_index("full_name")
+        await db.employees.create_index("status")
+        logger.info("Database indexes created successfully")
+    except Exception as e:
+        logger.warning(f"Index creation warning (may already exist): {e}")
+
 
 # Define Models
 class Employee(BaseModel):
@@ -142,15 +155,22 @@ async def serve_uploaded_file(filename: str):
 
 # Employee routes
 @api_router.get("/employees", response_model=List[Employee])
-async def get_all_employees():
-    """Get all employees for directory listing"""
-    employees = await db.employees.find({}, {"_id": 0}).to_list(1000)
-    
-    for emp in employees:
-        if isinstance(emp.get('created_at'), str):
-            emp['created_at'] = datetime.fromisoformat(emp['created_at'])
-    
-    return employees
+async def get_all_employees(skip: int = 0, limit: int = 1000):
+    """Get all employees with pagination support"""
+    try:
+        employees = await db.employees.find(
+            {}, 
+            {"_id": 0}
+        ).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
+        
+        for emp in employees:
+            if isinstance(emp.get('created_at'), str):
+                emp['created_at'] = datetime.fromisoformat(emp['created_at'])
+        
+        return employees
+    except Exception as e:
+        logger.error(f"Error fetching employees: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @api_router.get("/employees/{slug}", response_model=Employee)
 async def get_employee_by_slug(slug: str):
@@ -168,18 +188,33 @@ async def get_employee_by_slug(slug: str):
 @api_router.post("/employees", response_model=Employee)
 async def create_employee(input: EmployeeCreate):
     """Create a new employee with secure UUID slug"""
-    # Generate secure UUID-based slug
-    secure_slug = secrets.token_urlsafe(16)
-    
-    employee_dict = input.model_dump()
-    employee_dict['slug'] = secure_slug
-    employee_obj = Employee(**employee_dict)
-    
-    doc = employee_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    
-    await db.employees.insert_one(doc)
-    return employee_obj
+    try:
+        # Generate secure UUID-based slug (guaranteed unique)
+        secure_slug = secrets.token_urlsafe(16)
+        
+        # Double-check for uniqueness (extremely rare collision)
+        max_retries = 5
+        for _ in range(max_retries):
+            existing = await db.employees.find_one({"slug": secure_slug})
+            if not existing:
+                break
+            secure_slug = secrets.token_urlsafe(16)
+        
+        employee_dict = input.model_dump()
+        employee_dict['slug'] = secure_slug
+        employee_obj = Employee(**employee_dict)
+        
+        doc = employee_obj.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        
+        await db.employees.insert_one(doc)
+        
+        logger.info(f"Employee created successfully: {employee_obj.full_name} (slug: {secure_slug})")
+        return employee_obj
+        
+    except Exception as e:
+        logger.error(f"Error creating employee: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to create employee: {str(e)}")
 
 @api_router.put("/employees/{slug}", response_model=Employee)
 async def update_employee(slug: str, input: EmployeeUpdate):
@@ -251,6 +286,11 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database on startup"""
+    await init_db()
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

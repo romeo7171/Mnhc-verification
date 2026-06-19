@@ -14,6 +14,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [copiedSlug, setCopiedSlug] = useState(null);
+  const [totalCount, setTotalCount] = useState(0);
 
   useEffect(() => {
     fetchEmployees();
@@ -31,11 +32,13 @@ const AdminDashboard = () => {
   const fetchEmployees = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API}/employees`);
+      const response = await axios.get(`${API}/employees?limit=10000`);
       setEmployees(response.data);
       setFilteredEmployees(response.data);
+      setTotalCount(response.data.length);
     } catch (error) {
       console.error("Error fetching employees:", error);
+      alert("Failed to load employees. Please refresh the page.");
     } finally {
       setLoading(false);
     }
