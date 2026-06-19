@@ -28,12 +28,44 @@ const AddEmployee = () => {
     verified: true
   });
 
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [generatedUrl, setGeneratedUrl] = useState(null);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value
     }));
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+
+    // Upload
+    setUploadingImage(true);
+    const formDataUpload = new FormData();
+    formDataUpload.append('file', file);
+
+    try {
+      const response = await axios.post(`${API}/upload-image`, formDataUpload, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setFormData(prev => ({ ...prev, photo_url: `${BACKEND_URL}${response.data.url}` }));
+    } catch (error) {
+      alert("Image upload failed: " + error.message);
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const createSlug = (name) => {
@@ -46,22 +78,18 @@ const AddEmployee = () => {
     setMessage({ type: "", text: "" });
 
     try {
-      const slug = createSlug(formData.full_name);
-      const employeeData = {
-        ...formData,
-        slug
-      };
-
-      await axios.post(`${API}/employees`, employeeData);
+      const response = await axios.post(`${API}/employees`, formData);
+      const slug = response.data.slug;
+      const profileUrl = `${window.location.origin}/employee/${slug}`;
       
+      setGeneratedUrl(profileUrl);
       setMessage({ 
         type: "success", 
-        text: `✅ Employee added successfully! Profile URL: /employee/${slug}` 
+        text: `✅ Employee added successfully!` 
       });
       
-      setTimeout(() => {
-        navigate(`/employee/${slug}`);
-      }, 2000);
+      // Auto copy to clipboard
+      navigator.clipboard.writeText(profileUrl);
     } catch (error) {
       setMessage({ 
         type: "error", 
@@ -138,6 +166,73 @@ const AddEmployee = () => {
             </div>
           )}
 
+          {generatedUrl && (
+            <div className="mb-6 p-6 bg-blue-50 border-2 border-blue-500 rounded-lg">
+              <h4 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
+                <CheckCircle className="w-5 h-5" />
+                Profile Created Successfully!
+              </h4>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-semibold text-blue-800 mb-2">Secure Profile URL:</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={generatedUrl}
+                      readOnly
+                      className="flex-grow px-4 py-2 bg-white border-2 border-blue-300 rounded font-mono text-sm"
+                    />
+                    <button
+                      onClick={() => navigator.clipboard.writeText(generatedUrl)}
+                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <p className="text-xs text-blue-600 mt-2">✓ URL automatically copied to clipboard!</p>
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => window.open(generatedUrl, '_blank')}
+                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
+                  >
+                    View Profile
+                  </button>
+                  <button
+                    onClick={() => navigate('/admin/dashboard')}
+                    className="px-4 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors"
+                  >
+                    Go to Dashboard
+                  </button>
+                  <button
+                    onClick={() => {
+                      setGeneratedUrl(null);
+                      setFormData({
+                        full_name: "",
+                        designation: "Community Health Inspector (CHI)",
+                        photo_url: "",
+                        cnic: "",
+                        phone: "",
+                        uc: "UC 149, Raiwind",
+                        district: "Lahore",
+                        area: "",
+                        uc_office: "MNHC, Raiwind",
+                        validity: "31 December 2027",
+                        status: "Active",
+                        verified: true
+                      });
+                      setImagePreview(null);
+                      setMessage({ type: "", text: "" });
+                    }}
+                    className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors"
+                  >
+                    Add Another
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Full Name */}
             <div>
@@ -169,19 +264,38 @@ const AddEmployee = () => {
               </select>
             </div>
 
-            {/* Photo URL */}
+            {/* Photo Upload */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Photo URL *</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Employee Photo *</label>
+              <div className="space-y-3">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-emerald-600 focus:outline-none"
+                />
+                {uploadingImage && (
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <div className="animate-spin w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full"></div>
+                    <span className="text-sm">Uploading image...</span>
+                  </div>
+                )}
+                {imagePreview && (
+                  <div className="flex items-center gap-3">
+                    <img src={imagePreview} alt="Preview" className="w-20 h-20 rounded-lg object-cover border-2 border-emerald-300" />
+                    <span className="text-sm text-green-600 font-medium">✓ Image uploaded successfully!</span>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs text-gray-500 mt-1">Or paste image URL below</p>
               <input
                 type="url"
                 name="photo_url"
-                required
                 value={formData.photo_url}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-emerald-600 focus:outline-none"
+                className="w-full mt-2 px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-emerald-600 focus:outline-none"
                 placeholder="https://example.com/photo.jpg"
               />
-              <p className="text-xs text-gray-500 mt-1">Upload photo online and paste URL here</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

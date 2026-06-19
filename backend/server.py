@@ -1,4 +1,6 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, File, UploadFile
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -9,10 +11,16 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import shutil
+import secrets
 
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
+
+# Create uploads directory
+UPLOAD_DIR = ROOT_DIR / 'uploads'
+UPLOAD_DIR.mkdir(exist_ok=True)
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -31,23 +39,7 @@ class Employee(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    slug: str  # URL-friendly identifier (e.g., "umme-habiba")
-    full_name: str
-    designation: str
-    photo_url: str
-    cnic: str
-    phone: str
-    uc: str  # Union Council
-    district: str
-    area: str
-    uc_office: str
-    validity: str  # e.g., "31 March 2027"
-    status: str = "Active"  # Active/Inactive
-    verified: bool = True
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class EmployeeCreate(BaseModel):
-    slug: str
+    slug: str  # Secure UUID-based slug
     full_name: str
     designation: str
     photo_url: str
@@ -60,6 +52,38 @@ class EmployeeCreate(BaseModel):
     validity: str
     status: str = "Active"
     verified: bool = True
+    employee_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class EmployeeCreate(BaseModel):
+    full_name: str
+    designation: str
+    photo_url: str
+    cnic: str
+    phone: str
+    uc: str
+    district: str
+    area: str
+    uc_office: str
+    validity: str
+    status: str = "Active"
+    verified: bool = True
+    employee_id: Optional[str] = None
+
+class EmployeeUpdate(BaseModel):
+    full_name: Optional[str] = None
+    designation: Optional[str] = None
+    photo_url: Optional[str] = None
+    cnic: Optional[str] = None
+    phone: Optional[str] = None
+    uc: Optional[str] = None
+    district: Optional[str] = None
+    area: Optional[str] = None
+    uc_office: Optional[str] = None
+    validity: Optional[str] = None
+    status: Optional[str] = None
+    verified: Optional[bool] = None
+    employee_id: Optional[str] = None
 
 class StatusCheck(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -76,13 +100,32 @@ class StatusCheckCreate(BaseModel):
 async def root():
     return {"message": "Community Health Inspector API"}
 
+# Image upload endpoint
+@api_router.post("/upload-image")
+async def upload_image(file: UploadFile = File(...)):
+    """Upload employee image and return URL"""
+    try:
+        # Generate unique filename
+        file_extension = Path(file.filename).suffix
+        unique_filename = f"{secrets.token_hex(16)}{file_extension}"
+        file_path = UPLOAD_DIR / unique_filename
+        
+        # Save file
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        
+        # Return URL
+        file_url = f"/uploads/{unique_filename}"
+        return {"url": file_url, "filename": unique_filename}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
+
 # Employee routes
 @api_router.get("/employees", response_model=List[Employee])
 async def get_all_employees():
     """Get all employees for directory listing"""
     employees = await db.employees.find({}, {"_id": 0}).to_list(1000)
     
-    # Convert ISO string timestamps back to datetime objects
     for emp in employees:
         if isinstance(emp.get('created_at'), str):
             emp['created_at'] = datetime.fromisoformat(emp['created_at'])
@@ -97,7 +140,6 @@ async def get_employee_by_slug(slug: str):
     if not employee:
         raise HTTPException(status_code=404, detail="Employee not found")
     
-    # Convert ISO string timestamp back to datetime object
     if isinstance(employee.get('created_at'), str):
         employee['created_at'] = datetime.fromisoformat(employee['created_at'])
     
@@ -105,28 +147,56 @@ async def get_employee_by_slug(slug: str):
 
 @api_router.post("/employees", response_model=Employee)
 async def create_employee(input: EmployeeCreate):
-    """Create a new employee"""
-    # Check if slug already exists
-    existing = await db.employees.find_one({"slug": input.slug})
-    if existing:
-        raise HTTPException(status_code=400, detail="Employee with this slug already exists")
+    """Create a new employee with secure UUID slug"""
+    # Generate secure UUID-based slug
+    secure_slug = secrets.token_urlsafe(16)
     
     employee_dict = input.model_dump()
+    employee_dict['slug'] = secure_slug
     employee_obj = Employee(**employee_dict)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
     doc = employee_obj.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
     
     await db.employees.insert_one(doc)
     return employee_obj
 
+@api_router.put("/employees/{slug}", response_model=Employee)
+async def update_employee(slug: str, input: EmployeeUpdate):
+    """Update an existing employee"""
+    # Check if employee exists
+    existing = await db.employees.find_one({"slug": slug})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Employee not found")
+    
+    # Update only provided fields
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+    
+    if update_data:
+        await db.employees.update_one({"slug": slug}, {"$set": update_data})
+    
+    # Return updated employee
+    updated = await db.employees.find_one({"slug": slug}, {"_id": 0})
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    
+    return Employee(**updated)
+
+@api_router.delete("/employees/{slug}")
+async def delete_employee(slug: str):
+    """Delete an employee"""
+    result = await db.employees.delete_one({"slug": slug})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Employee not found")
+    
+    return {"message": "Employee deleted successfully", "slug": slug}
+
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
     status_dict = input.model_dump()
     status_obj = StatusCheck(**status_dict)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
     doc = status_obj.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
     
@@ -135,10 +205,8 @@ async def create_status_check(input: StatusCheckCreate):
 
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
     status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
     
-    # Convert ISO string timestamps back to datetime objects
     for check in status_checks:
         if isinstance(check['timestamp'], str):
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
@@ -147,6 +215,9 @@ async def get_status_checks():
 
 # Include the router in the main app
 app.include_router(api_router)
+
+# Mount uploads directory for serving images
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,

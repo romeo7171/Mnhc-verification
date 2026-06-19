@@ -103,6 +103,13 @@ const EmployeeDirectory = () => {
               </div>
             </div>
             <button
+              onClick={() => navigate("/admin/dashboard")}
+              className="hidden md:flex items-center gap-2 bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold shadow-md"
+            >
+              <Shield className="w-5 h-5" />
+              Admin Panel
+            </button>
+            <button
               onClick={() => navigate("/admin/add-employee")}
               className="hidden md:flex items-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md"
             >
@@ -110,13 +117,22 @@ const EmployeeDirectory = () => {
               Add New Employee
             </button>
           </div>
-          <button
-            onClick={() => navigate("/admin/add-employee")}
-            className="md:hidden w-full mt-4 flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md"
-          >
-            <Users className="w-5 h-5" />
-            Add New Employee
-          </button>
+          <div className="md:hidden flex gap-2 mt-4">
+            <button
+              onClick={() => navigate("/admin/dashboard")}
+              className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold shadow-md"
+            >
+              <Shield className="w-5 h-5" />
+              Admin
+            </button>
+            <button
+              onClick={() => navigate("/admin/add-employee")}
+              className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md"
+            >
+              <Users className="w-5 h-5" />
+              Add Employee
+            </button>
+          </div>
         </div>
 
         {/* Employee Cards */}
