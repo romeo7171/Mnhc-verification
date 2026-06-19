@@ -92,15 +92,31 @@ const EmployeeDirectory = () => {
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         {/* Directory Header */}
         <div className="bg-white rounded-lg shadow-md border-t-4 border-emerald-600 p-6 mb-6">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center border-2 border-emerald-300">
-              <Users className="w-7 h-7 text-emerald-700" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center border-2 border-emerald-300">
+                <Users className="w-7 h-7 text-emerald-700" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-gray-800">EMPLOYEE DIRECTORY</h2>
+                <p className="text-sm text-gray-600 mt-1">Official Verification Records - District Health Authority Lahore</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-bold text-gray-800">EMPLOYEE DIRECTORY</h2>
-              <p className="text-sm text-gray-600 mt-1">Official Verification Records - District Health Authority Lahore</p>
-            </div>
+            <button
+              onClick={() => navigate("/admin/add-employee")}
+              className="hidden md:flex items-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md"
+            >
+              <Users className="w-5 h-5" />
+              Add New Employee
+            </button>
           </div>
+          <button
+            onClick={() => navigate("/admin/add-employee")}
+            className="md:hidden w-full mt-4 flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-3 rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md"
+          >
+            <Users className="w-5 h-5" />
+            Add New Employee
+          </button>
         </div>
 
         {/* Employee Cards */}
@@ -228,7 +244,7 @@ const EmployeeDirectory = () => {
               <h4 className="font-bold mb-3 text-emerald-100">Contact Information</h4>
               <p className="text-sm text-emerald-200 mb-1">🌐 pshealthpunjab.gov.pk</p>
               <p className="text-sm text-emerald-200 mb-1">📧 info@pshealthpunjab.gov.pk</p>
-              <p className="text-sm text-emerald-200">📞 042-XXXXXXXX</p>
+              <p className="text-sm text-emerald-200">📞 0303-9277291</p>
             </div>
           </div>
 

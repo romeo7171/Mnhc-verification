@@ -405,7 +405,7 @@ const EmployeeProfile = () => {
               <h4 className="font-bold mb-3 text-emerald-100">Contact Information</h4>
               <p className="text-sm text-emerald-200 mb-1">🌐 pshealthpunjab.gov.pk</p>
               <p className="text-sm text-emerald-200 mb-1">📧 info@pshealthpunjab.gov.pk</p>
-              <p className="text-sm text-emerald-200">📞 042-XXXXXXXX</p>
+              <p className="text-sm text-emerald-200">📞 0303-9277291</p>
             </div>
           </div>
 
