@@ -73,16 +73,6 @@ const EmployeeProfile = () => {
       {/* Header */}
       <header className="bg-white border-b-4 border-emerald-700 shadow-lg">
         <div className="container mx-auto px-4 py-4">
-          {/* Back Button */}
-          <button
-            onClick={() => navigate("/")}
-            data-testid="back-to-directory-btn"
-            className="flex items-center text-emerald-700 hover:text-emerald-900 mb-4 transition-colors font-medium"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            <span className="text-sm">← Back to All Employees</span>
-          </button>
-
           <div className="flex items-center justify-between">
             {/* Left Logo */}
             <div className="flex items-center gap-4">
