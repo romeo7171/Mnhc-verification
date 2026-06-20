@@ -52,8 +52,8 @@ const API = `${BACKEND_URL}/api`;
 // GREEN CIRCULAR PRIMARY & SECONDARY HEALTHCARE LOGO
 const HEALTHCARE_DEPT_LOGO = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/8sq6n3k5_images%20%2819%29.jpeg";
 const CHI_LOGO = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/0f18zopu_PSHD-logo-white.png";
-// NEW DEPUTY SIGNATURE
-const DEPUTY_SIGNATURE = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/3prjcrpk_hq720.jpg";
+// NEW DEPUTY SIGNATURE - Using the correct one from reference card
+const DEPUTY_SIGNATURE = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/knkgat20_Screenshot_20260620-183530_1.png";
 // Watermark
 const WATERMARK_LOGO = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/8sq6n3k5_images%20%2819%29.jpeg";
 
