@@ -7,10 +7,11 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = \`\${BACKEND_URL}/api\`;
+const API = `${BACKEND_URL}/api`;
 const PUNJAB_LOGO = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/b3wqa85h_png-clipart-government-of-punjab-pakistan-project-management-unit-primary-secondary-health-department-chief-minister-others-leaf-company%20%281%29.png";
 const HEALTHCARE_LOGO = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/0f18zopu_PSHD-logo-white.png";
 const SIGNATURE = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/0i3c2vi8_IMG_20260620_170844_277.jpg";
+const STAMP = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/0i3c2vi8_IMG_20260620_170844_277.jpg";
 
 const IDCardGenerator = () => {
   const navigate = useNavigate();
@@ -32,12 +33,12 @@ const IDCardGenerator = () => {
     setEmployee(null);
 
     try {
-      const response = await axios.get(\`\${API}/employees\`);
+      const response = await axios.get(`${API}/employees`);
       const found = response.data.find(emp => emp.cnic === cnic.trim());
 
       if (found) {
         setEmployee(found);
-        const profileUrl = \`\${window.location.origin}/employee/\${found.slug}\`;
+        const profileUrl = `${BACKEND_URL}/employee/${found.slug}`;
         const qr = await QRCode.toDataURL(profileUrl, {
           width: 400,
           margin: 1,
@@ -86,7 +87,7 @@ const IDCardGenerator = () => {
       });
 
       pdf.addImage(backCanvas.toDataURL('image/jpeg', 1.0), 'JPEG', 0, 0, 85.60, 53.98, '', 'FAST');
-      pdf.save(\`\${employee.full_name.replace(/\\s+/g, '_')}_ID_Card.pdf\`);
+      pdf.save(`${employee.full_name.replace(/\s+/g, '_')}_ID_Card.pdf`);
     } catch (err) {
       alert("PDF Generation Error: " + err.message);
     } finally {
@@ -179,14 +180,14 @@ const IDCardFront = ({ employee, qrCode }) => (
       </div>
       <div className="flex p-2 gap-2" style={{height:'calc(204px - 48px)'}}>
         <div className="w-20 h-24 flex-shrink-0">
-          <img src={employee.photo_url} alt={employee.full_name} onError={(e)=>{e.target.src=\`https://ui-avatars.com/api/?name=\${encodeURIComponent(employee.full_name)}&size=200&background=10b981&color=fff&bold=true\`;}} className="w-full h-full object-cover rounded border-2 border-emerald-300" crossOrigin="anonymous" />
+          <img src={employee.photo_url} alt={employee.full_name} onError={(e)=>{e.target.src=`https://ui-avatars.com/api/?name=${encodeURIComponent(employee.full_name)}&size=200&background=10b981&color=fff&bold=true`;}} className="w-full h-full object-cover rounded border-2 border-emerald-300" crossOrigin="anonymous" />
         </div>
         <div className="flex-grow text-[7px] leading-tight">
           <div className="text-sm font-bold text-emerald-900 mb-0.5">{employee.full_name}</div>
           <div className="text-[8px] font-semibold text-emerald-700 mb-1">{employee.designation}</div>
           <div className="bg-emerald-800 text-white text-[6px] font-bold px-1 py-0.5 inline-block rounded mb-1">✓ VERIFIED EMPLOYEE</div>
           <div className="space-y-0.5">
-            <div className="flex gap-1"><span className="font-bold">ID:</span>{employee.employee_id||\`CHI-\${employee.cnic.substring(0,5)}\`}</div>
+            <div className="flex gap-1"><span className="font-bold">ID:</span>{employee.employee_id||`CHI-${employee.cnic.substring(0,5)}`}</div>
             <div className="flex gap-1"><span className="font-bold">CNIC:</span>{employee.cnic}</div>
             <div className="flex gap-1"><span className="font-bold">Phone:</span>{employee.phone}</div>
             <div className="flex gap-1"><span className="font-bold">Office:</span>{employee.uc_office}</div>
@@ -199,9 +200,10 @@ const IDCardFront = ({ employee, qrCode }) => (
           <img src={qrCode} alt="QR" className="w-full h-auto mb-1" crossOrigin="anonymous" />
           <div className="bg-emerald-800 text-white text-[6px] font-bold px-1 py-0.5 rounded">SCAN TO VERIFY</div>
           <div className="mt-2">
-            <img src={SIGNATURE} alt="Signature" className="w-full h-8 object-contain" crossOrigin="anonymous" style={{filter:'brightness(0.3)'}} />
-            <div className="text-[5px] font-bold mt-0.5">Authorized Signature</div>
-            <div className="text-[5px]">Health Officer</div>
+            <img src={SIGNATURE} alt="Signature" className="w-full h-8 object-contain mb-0.5" crossOrigin="anonymous" style={{filter:'brightness(0.3)'}} />
+            <div className="text-[5px] font-bold mt-0.5 leading-tight">Authorized Signature</div>
+            <div className="text-[5px] leading-tight">Deputy Director Health</div>
+            <div className="text-[5px] leading-tight">Lahore</div>
           </div>
         </div>
       </div>
@@ -228,8 +230,10 @@ const IDCardBack = ({ employee }) => (
           <div className="space-y-2">
             <div className="bg-emerald-50 p-1 rounded"><div className="bg-emerald-800 text-white text-[7px] font-bold px-1 py-0.5 rounded mb-1">WE VALUE</div><div className="grid grid-cols-2 gap-1 text-[5px] text-center"><div className="font-bold">INTEGRITY</div><div className="font-bold">COMPASSION</div><div className="font-bold">ACCOUNTABILITY</div><div className="font-bold">RESPECT</div></div></div>
             <div className="bg-emerald-50 p-1 rounded"><div className="bg-emerald-800 text-white text-[7px] font-bold px-1 py-0.5 rounded mb-1">ASSIGNED OFFICE</div><div className="text-[6px]"><div className="font-bold">{employee.uc_office}</div><div>{employee.uc}</div></div></div>
-            <div className="bg-emerald-50 p-1 rounded flex items-center justify-center">
-              <img src={SIGNATURE} alt="Stamp" className="w-16 h-auto opacity-20" crossOrigin="anonymous" />
+            <div className="bg-emerald-50 p-1 rounded flex flex-col items-center justify-center py-2">
+              <img src={STAMP} alt="Official Stamp" className="w-12 h-12 object-contain opacity-30 mb-1" crossOrigin="anonymous" />
+              <div className="text-[5px] font-bold text-center">Deputy Director Health</div>
+              <div className="text-[5px] text-center">Lahore</div>
             </div>
           </div>
         </div>
