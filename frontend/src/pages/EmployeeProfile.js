@@ -116,6 +116,26 @@ const EmployeeProfile = () => {
         </div>
       </div>
 
+      {/* Program Banner - CM Punjab Community Health Initiative */}
+      <div className="container mx-auto px-4 py-6 max-w-5xl">
+        <div className="bg-gradient-to-r from-emerald-600 to-emerald-800 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="relative">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/l6qab3ru_file_0000000075b8720687f65eae2cca0668.png" 
+              alt="Community Health Inspector Program" 
+              className="w-full h-64 object-cover opacity-90"
+              crossOrigin="anonymous"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/90 via-emerald-900/50 to-transparent flex items-end">
+              <div className="p-6 text-white">
+                <h3 className="text-2xl md:text-3xl font-bold mb-2">Community Health Inspector Program</h3>
+                <p className="text-emerald-100 text-sm md:text-base">Building stronger, healthier communities across Punjab through dedicated healthcare services</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         {/* Verification Header */}
