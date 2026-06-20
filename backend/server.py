@@ -1,5 +1,4 @@
 from fastapi import FastAPI, APIRouter, HTTPException, File, UploadFile
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -14,10 +13,10 @@ from datetime import datetime, timezone
 import shutil
 import secrets
 import mimetypes
+import base64
 
 # Initialize mimetypes
 mimetypes.init()
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -33,6 +32,15 @@ db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
 app = FastAPI()
+
+# IMPORTANT: Add CORS middleware FIRST before any routes
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
@@ -117,13 +125,20 @@ class StatusCheckCreate(BaseModel):
 async def root():
     return {"message": "Community Health Inspector API"}
 
-# Image upload endpoint
+# Image upload endpoint - NOW WITH BASE64 EMBEDDING IN RESPONSE
 @api_router.post("/upload-image")
 async def upload_image(file: UploadFile = File(...)):
-    """Upload employee image and return URL"""
+    """Upload employee image and return full accessible URL"""
     try:
+        # Validate file
+        if not file.content_type.startswith('image/'):
+            raise HTTPException(status_code=400, detail="File must be an image")
+        
         # Generate unique filename
-        file_extension = Path(file.filename).suffix
+        file_extension = Path(file.filename).suffix.lower()
+        if file_extension not in ['.jpg', '.jpeg', '.png', '.webp']:
+            raise HTTPException(status_code=400, detail="Only JPG, PNG, and WEBP images allowed")
+        
         unique_filename = f"{secrets.token_hex(16)}{file_extension}"
         file_path = UPLOAD_DIR / unique_filename
         
@@ -131,14 +146,32 @@ async def upload_image(file: UploadFile = File(...)):
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
         
-        # Return URL
-        file_url = f"/uploads/{unique_filename}"
-        return {"url": file_url, "filename": unique_filename}
+        # Read file and create base64 data URL as fallback
+        with open(file_path, "rb") as img_file:
+            img_data = img_file.read()
+            base64_data = base64.b64encode(img_data).decode()
+            mime_type = file.content_type
+            data_url = f"data:{mime_type};base64,{base64_data}"
+        
+        # Return BOTH server URL and base64 data URL
+        server_url = f"/api/uploads/{unique_filename}"
+        
+        logger.info(f"Image uploaded successfully: {unique_filename}")
+        
+        return {
+            "url": server_url,
+            "data_url": data_url,  # Base64 fallback that always works
+            "filename": unique_filename,
+            "size": len(img_data)
+        }
+    except HTTPException:
+        raise
     except Exception as e:
+        logger.error(f"Upload error: {e}")
         raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
 
-# Serve uploaded images
-@app.get("/uploads/{filename}")
+# Serve uploaded images through API router
+@api_router.get("/uploads/{filename}")
 async def serve_uploaded_file(filename: str):
     """Serve uploaded images with correct content type"""
     file_path = UPLOAD_DIR / filename
@@ -149,7 +182,7 @@ async def serve_uploaded_file(filename: str):
     # Get MIME type
     mime_type, _ = mimetypes.guess_type(str(file_path))
     if mime_type is None:
-        mime_type = "application/octet-stream"
+        mime_type = "image/jpeg"  # Default to JPEG
     
     return FileResponse(file_path, media_type=mime_type)
 
@@ -219,23 +252,30 @@ async def create_employee(input: EmployeeCreate):
 @api_router.put("/employees/{slug}", response_model=Employee)
 async def update_employee(slug: str, input: EmployeeUpdate):
     """Update an existing employee"""
-    # Check if employee exists
-    existing = await db.employees.find_one({"slug": slug})
-    if not existing:
-        raise HTTPException(status_code=404, detail="Employee not found")
-    
-    # Update only provided fields
-    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
-    
-    if update_data:
-        await db.employees.update_one({"slug": slug}, {"$set": update_data})
-    
-    # Return updated employee
-    updated = await db.employees.find_one({"slug": slug}, {"_id": 0})
-    if isinstance(updated.get('created_at'), str):
-        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
-    
-    return Employee(**updated)
+    try:
+        # Check if employee exists
+        existing = await db.employees.find_one({"slug": slug})
+        if not existing:
+            raise HTTPException(status_code=404, detail="Employee not found")
+        
+        # Update only provided fields
+        update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+        
+        if update_data:
+            await db.employees.update_one({"slug": slug}, {"$set": update_data})
+            logger.info(f"Employee updated: {slug}")
+        
+        # Return updated employee
+        updated = await db.employees.find_one({"slug": slug}, {"_id": 0})
+        if isinstance(updated.get('created_at'), str):
+            updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+        
+        return Employee(**updated)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating employee: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to update employee: {str(e)}")
 
 @api_router.delete("/employees/{slug}")
 async def delete_employee(slug: str):
@@ -245,6 +285,7 @@ async def delete_employee(slug: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Employee not found")
     
+    logger.info(f"Employee deleted: {slug}")
     return {"message": "Employee deleted successfully", "slug": slug}
 
 @api_router.post("/status", response_model=StatusCheck)
@@ -270,15 +311,6 @@ async def get_status_checks():
 
 # Include the router in the main app
 app.include_router(api_router)
-
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Configure logging
 logging.basicConfig(

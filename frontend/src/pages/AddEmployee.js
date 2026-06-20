@@ -57,14 +57,14 @@ const AddEmployee = () => {
       return;
     }
 
-    // Preview
+    // Local preview
     const reader = new FileReader();
     reader.onloadend = () => {
       setImagePreview(reader.result);
     };
     reader.readAsDataURL(file);
 
-    // Upload
+    // Upload to server
     setUploadingImage(true);
     const formDataUpload = new FormData();
     formDataUpload.append('file', file);
@@ -74,11 +74,14 @@ const AddEmployee = () => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      // IMPORTANT: Use BACKEND_URL for the full path
-      const fullImageUrl = `${BACKEND_URL}${response.data.url}`;
-      setFormData(prev => ({ ...prev, photo_url: fullImageUrl }));
+      // Use data_url (base64) as primary, server URL as backup
+      // This ensures image ALWAYS works even if server path has issues
+      const imageUrl = response.data.data_url || `${BACKEND_URL}${response.data.url}`;
       
-      console.log("Image uploaded successfully:", fullImageUrl);
+      setFormData(prev => ({ ...prev, photo_url: imageUrl }));
+      
+      console.log("✅ Image uploaded successfully");
+      console.log("Photo URL:", imageUrl);
     } catch (error) {
       console.error("Upload error:", error);
       alert("Image upload failed: " + (error.response?.data?.detail || error.message));

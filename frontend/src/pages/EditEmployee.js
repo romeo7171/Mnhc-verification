@@ -88,10 +88,11 @@ const EditEmployee = () => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      const fullImageUrl = `${BACKEND_URL}${response.data.url}`;
-      setFormData(prev => ({ ...prev, photo_url: fullImageUrl }));
+      // Use data_url (base64) - guaranteed to work everywhere
+      const imageUrl = response.data.data_url || `${BACKEND_URL}${response.data.url}`;
+      setFormData(prev => ({ ...prev, photo_url: imageUrl }));
       
-      console.log("Image uploaded successfully:", fullImageUrl);
+      console.log("✅ Image uploaded and will display everywhere");
     } catch (error) {
       console.error("Upload error:", error);
       alert("Image upload failed: " + (error.response?.data?.detail || error.message));
