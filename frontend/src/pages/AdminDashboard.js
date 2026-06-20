@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { Users, Edit, Trash2, Eye, Plus, Search, RefreshCw, Shield, CheckCircle, XCircle, Copy, Check, LogOut } from "lucide-react";
+import { Users, Edit, Trash2, Eye, Plus, Search, RefreshCw, Shield, CheckCircle, XCircle, Copy, Check, LogOut, CreditCard } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -175,6 +175,13 @@ const AdminDashboard = () => {
               />
             </div>
             <div className="flex gap-3 w-full md:w-auto">
+              <button
+                onClick={() => navigate('/admin/id-cards')}
+                className="flex items-center gap-2 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold shadow-md"
+              >
+                <CreditCard className="w-5 h-5" />
+                ID Cards
+              </button>
               <button
                 onClick={fetchEmployees}
                 className="flex items-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold shadow-md"

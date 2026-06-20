@@ -5,6 +5,7 @@ import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AddEmployee from "@/pages/AddEmployee";
 import EditEmployee from "@/pages/EditEmployee";
+import IDCardGenerator from "@/pages/IDCardGenerator";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 function App() {
@@ -40,6 +41,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <EditEmployee />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/id-cards" 
+            element={
+              <ProtectedRoute>
+                <IDCardGenerator />
               </ProtectedRoute>
             } 
           />
