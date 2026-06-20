@@ -6,6 +6,50 @@ import QRCode from "qrcode";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
+// Print-specific CSS
+const printStyles = `
+  @media print {
+    /* Hide everything except cards */
+    body * {
+      visibility: hidden;
+    }
+    
+    #id-card-front, #id-card-back, 
+    #id-card-front *, #id-card-back * {
+      visibility: visible;
+    }
+    
+    /* Position cards for print */
+    #id-card-front {
+      position: absolute;
+      left: 0;
+      top: 0;
+      page-break-after: always;
+    }
+    
+    #id-card-back {
+      position: absolute;
+      left: 0;
+      top: 0;
+      page-break-before: always;
+    }
+    
+    /* Ensure exact PVC card size */
+    @page {
+      size: 85.6mm 53.98mm;
+      margin: 0;
+    }
+    
+    /* Scale cards to fit page */
+    #id-card-front, #id-card-back {
+      width: 85.6mm !important;
+      height: 53.98mm !important;
+      transform: scale(1);
+      transform-origin: top left;
+    }
+  }
+`;
+
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 const PUNJAB_LOGO = "https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/b3wqa85h_png-clipart-government-of-punjab-pakistan-project-management-unit-primary-secondary-health-department-chief-minister-others-leaf-company%20%281%29.png";
@@ -61,6 +105,10 @@ const IDCardGenerator = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   const generatePDF = async () => {
@@ -138,6 +186,9 @@ const IDCardGenerator = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      {/* Print Styles */}
+      <style>{printStyles}</style>
+      
       <div className="bg-emerald-900 text-white py-2">
         <div className="container mx-auto px-4 flex justify-between items-center text-xs">
           <span>حکومت پنجاب | Government of the Punjab</span>
@@ -194,9 +245,22 @@ const IDCardGenerator = () => {
                   <CreditCard className="w-6 h-6 text-emerald-600" />
                   ID Card Preview
                 </h2>
-                <button onClick={generatePDF} disabled={generating} className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold shadow-md disabled:opacity-50 flex items-center gap-2">
-                  {generating ? <><Loader className="w-5 h-5 animate-spin" /> Generating PDF...</> : <><Download className="w-5 h-5" /> Download PDF</>}
-                </button>
+                <div className="flex gap-3">
+                  <button 
+                    onClick={handlePrint} 
+                    className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md flex items-center gap-2"
+                  >
+                    <span>🖨️</span>
+                    <span>Print Card</span>
+                  </button>
+                  <button 
+                    onClick={generatePDF} 
+                    disabled={generating} 
+                    className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold shadow-md disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {generating ? <><Loader className="w-5 h-5 animate-spin" /> Generating PDF...</> : <><Download className="w-5 h-5" /> Download PDF</>}
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <IDCardFront employee={employee} qrCode={qrCode} />
