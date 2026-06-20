@@ -277,114 +277,125 @@ const IDCardGenerator = () => {
 const IDCardFront = ({ employee, qrCode }) => (
   <div>
     <h3 className="text-lg font-bold text-gray-700 mb-4">FRONT SIDE</h3>
-    <div id="id-card-front" style={{width:'646px',height:'408px'}} className="relative bg-white border-2 border-gray-300 rounded-lg overflow-hidden shadow-2xl flex">
-      {/* Left Dark Green Curved Panel */}
-      <div className="w-56 bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-900 relative flex flex-col items-center py-6" style={{clipPath:'polygon(0 0, 100% 0, 85% 100%, 0 100%)'}}>
-        {/* Punjab Logo */}
-        <div className="bg-white rounded-full p-2 mb-3 shadow-lg">
-          <img src={PUNJAB_LOGO} alt="Punjab Logo" className="h-16 w-16" crossOrigin="anonymous" />
+    <div id="id-card-front" style={{width:'646px',height:'408px'}} className="relative bg-white border-4 border-emerald-800 rounded-xl overflow-hidden shadow-2xl">
+      {/* Left Dark Green Panel - Solid Professional */}
+      <div className="w-52 bg-emerald-800 relative flex flex-col items-center py-4" style={{clipPath:'polygon(0 0, 100% 0, 88% 100%, 0 100%)'}}>
+        {/* Punjab Logo - PROPERLY CONTAINED */}
+        <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center p-2 shadow-xl mb-2 border-2 border-emerald-600">
+          <img 
+            src={PUNJAB_LOGO} 
+            alt="Punjab Logo" 
+            className="w-full h-full object-contain" 
+            crossOrigin="anonymous" 
+            style={{padding: '4px'}}
+          />
         </div>
         
-        <div className="text-white text-center text-[10px] font-bold mb-2 px-2 leading-tight">
+        <div className="text-white text-center text-[9px] font-extrabold mb-1 px-2 leading-tight uppercase tracking-wide">
           <div>COMMUNITY HEALTH</div>
           <div>INSPECTOR (CHI)</div>
         </div>
-        <div className="text-white text-[7px] mb-2 text-center px-2 leading-tight">HEALTH & POPULATION DEPARTMENT</div>
-        <div className="text-white text-[8px] mb-4 text-center px-2 font-bold leading-tight">GOVERNMENT OF THE PUNJAB</div>
-        
-        {/* Employee Photo */}
-        <div className="w-32 h-40 bg-gradient-to-br from-blue-400 to-blue-500 rounded-lg border-4 border-white mb-3 shadow-lg overflow-hidden">
-          <img src={employee.photo_url} alt={employee.full_name} onError={(e)=>{e.target.src=`https://ui-avatars.com/api/?name=${encodeURIComponent(employee.full_name)}&size=400&background=3b82f6&color=fff&bold=true`;}} className="w-full h-full object-cover" crossOrigin="anonymous" />
+        <div className="text-white text-[6px] mb-1 text-center px-2 leading-tight font-medium">Health & Population Department</div>
+        <div className="text-white text-[7px] mb-3 text-center px-2 font-black leading-tight uppercase border-t border-b border-white/30 py-1">
+          Government of Punjab
         </div>
         
-        {/* Verified Section */}
-        <div className="text-white text-[16px] italic mb-1 font-serif">Verified</div>
-        <div className="bg-emerald-700 px-2 py-1 rounded">
-          <div className="text-white text-[7px] font-bold text-center leading-tight">AUTHORIZED</div>
-          <div className="text-white text-[7px] font-bold text-center leading-tight">HEALTH OFFICER</div>
+        {/* Employee Photo - Professional Square */}
+        <div className="w-28 h-36 bg-white rounded-md border-3 border-white mb-2 shadow-xl overflow-hidden">
+          <img 
+            src={employee.photo_url} 
+            alt={employee.full_name} 
+            onError={(e)=>{e.target.src=`https://ui-avatars.com/api/?name=${encodeURIComponent(employee.full_name)}&size=400&background=ffffff&color=047857&bold=true`;}} 
+            className="w-full h-full object-cover" 
+            crossOrigin="anonymous" 
+          />
+        </div>
+        
+        {/* Verified Section - CLEAR & PROFESSIONAL */}
+        <div className="bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded border border-white/30">
+          <div className="text-white text-[11px] font-bold text-center leading-tight">✓ VERIFIED</div>
+          <div className="text-white text-[7px] font-semibold text-center leading-tight">AUTHORIZED CHI</div>
         </div>
       </div>
       
-      {/* Right White Section */}
-      <div className="flex-1 p-4 flex flex-col bg-gradient-to-br from-white to-gray-50">
-        {/* CHI Badge & Healthcare Logo */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 text-white px-3 py-1.5 rounded-md shadow-md">
-            <div className="text-[14px] font-bold flex items-center gap-1">
-              <span>🏥</span>
-              <span>CHI</span>
+      {/* Right White Section - Clean Professional */}
+      <div className="flex-1 p-5 flex flex-col bg-white">
+        {/* Top Header - CHI Badge */}
+        <div className="flex items-center justify-between mb-3 border-b-2 border-emerald-700 pb-2">
+          <div className="flex items-center gap-2">
+            <div className="bg-emerald-700 text-white w-12 h-12 rounded-full flex items-center justify-center font-black text-[16px] shadow-lg">
+              CHI
             </div>
-            <div className="text-[8px]">VERIFIED INSPECTOR</div>
-          </div>
-          <img src={HEALTHCARE_LOGO} alt="Healthcare" className="h-10" crossOrigin="anonymous" />
-        </div>
-        
-        {/* Employee Name & Title */}
-        <div className="mb-3 border-b-2 border-emerald-600 pb-2">
-          <div className="text-[20px] font-extrabold text-emerald-900 leading-tight tracking-wide">{employee.full_name.toUpperCase()}</div>
-          <div className="text-[12px] italic text-gray-700 font-medium">{employee.designation}</div>
-        </div>
-        
-        {/* Employee Details Grid */}
-        <div className="flex-1 text-[9px] leading-snug mb-3 bg-white rounded-lg p-2 shadow-inner border border-gray-200">
-          <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
-            <div className="flex items-center gap-1">
-              <span className="font-bold text-emerald-700">📱 Employee ID:</span>
-            </div>
-            <div className="font-semibold">{employee.employee_id||`CHI-${employee.cnic.substring(0,5)}`}</div>
-            
-            <div className="flex items-center gap-1">
-              <span className="font-bold text-emerald-700">🆔 CNIC:</span>
-            </div>
-            <div className="font-semibold">{employee.cnic}</div>
-            
-            <div className="flex items-center gap-1">
-              <span className="font-bold text-emerald-700">📞 Phone:</span>
-            </div>
-            <div className="font-semibold">{employee.phone}</div>
-            
-            <div className="flex items-center gap-1">
-              <span className="font-bold text-emerald-700">🏢 Facility:</span>
-            </div>
-            <div className="font-semibold">{employee.uc_office}</div>
-            
-            <div className="flex items-center gap-1 col-span-2">
-              <span className="font-bold text-emerald-700">📍 Address:</span>
-              <span className="font-semibold">{employee.area}, {employee.uc}</span>
+            <div>
+              <div className="text-[10px] font-bold text-emerald-900 uppercase tracking-wide">Verified Inspector</div>
+              <div className="text-[7px] text-gray-600">Health & Population Dept.</div>
             </div>
           </div>
+          <img src={HEALTHCARE_LOGO} alt="Healthcare" className="h-12 opacity-90" crossOrigin="anonymous" />
         </div>
         
-        {/* Bottom Section - UC Details & QR */}
+        {/* Employee Name - BOLD & CLEAR */}
+        <div className="mb-3">
+          <div className="text-[22px] font-black text-emerald-900 leading-none uppercase tracking-tight">{employee.full_name}</div>
+          <div className="text-[11px] font-semibold text-gray-700 mt-0.5">{employee.designation}</div>
+        </div>
+        
+        {/* Employee Details - CLEAR GRID */}
+        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 mb-3">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-[9px]">
+            <div className="flex flex-col">
+              <span className="font-bold text-emerald-800 text-[8px]">EMPLOYEE ID</span>
+              <span className="font-semibold text-gray-900">{employee.employee_id||`CHI-${employee.cnic.substring(0,5)}`}</span>
+            </div>
+            
+            <div className="flex flex-col">
+              <span className="font-bold text-emerald-800 text-[8px]">CNIC NUMBER</span>
+              <span className="font-semibold text-gray-900">{employee.cnic}</span>
+            </div>
+            
+            <div className="flex flex-col">
+              <span className="font-bold text-emerald-800 text-[8px]">PHONE</span>
+              <span className="font-semibold text-gray-900">{employee.phone}</span>
+            </div>
+            
+            <div className="flex flex-col">
+              <span className="font-bold text-emerald-800 text-[8px]">FACILITY</span>
+              <span className="font-semibold text-gray-900 text-[8px] leading-tight">{employee.uc_office}</span>
+            </div>
+            
+            <div className="flex flex-col col-span-2">
+              <span className="font-bold text-emerald-800 text-[8px]">SERVICE AREA</span>
+              <span className="font-semibold text-gray-900 text-[8px]">{employee.area}, {employee.uc}, District {employee.district}</span>
+            </div>
+          </div>
+        </div>
+        
+        {/* Bottom Row - Valid Until & QR */}
         <div className="flex items-end justify-between">
-          <div className="text-[9px] space-y-0.5">
-            <div className="flex items-center gap-1">
-              <span className="font-bold">🏘️ Union Council:</span>
-              <span className="font-semibold">{employee.uc}</span>
+          <div className="flex flex-col gap-1">
+            <div className="bg-red-50 border border-red-300 rounded px-2 py-1">
+              <div className="text-[7px] font-bold text-red-800">VALID UNTIL</div>
+              <div className="text-[10px] font-black text-red-900">31 MARCH 2027</div>
             </div>
-            <div className="flex items-center gap-1">
-              <span className="font-bold">🏛️ District:</span>
-              <span className="font-semibold">{employee.district}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="font-bold text-red-700">📅 Valid Until:</span>
-              <span className="font-semibold text-red-700">31 March 2027</span>
+            <div className="text-[7px] text-gray-600">
+              <div className="font-semibold">UC: {employee.uc}</div>
+              <div className="font-semibold">District: {employee.district}</div>
             </div>
           </div>
           
-          {/* QR Code */}
-          <div className="text-center bg-white p-2 rounded-lg shadow-lg border-2 border-emerald-600">
-            <img src={qrCode} alt="QR" className="w-24 h-24" crossOrigin="anonymous" />
-            <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 text-white text-[9px] font-bold px-2 py-1 rounded mt-1">
-              SCAN TO VERIFY
+          {/* QR Code - CLEAR BORDER */}
+          <div className="text-center bg-white p-2 rounded-lg shadow-lg border-3 border-emerald-800">
+            <img src={qrCode} alt="QR" className="w-20 h-20" crossOrigin="anonymous" />
+            <div className="bg-emerald-800 text-white text-[8px] font-bold px-2 py-1 rounded-sm mt-1 uppercase tracking-wide">
+              SCAN VERIFY
             </div>
           </div>
         </div>
       </div>
       
-      {/* Footer Bar */}
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white text-[10px] font-bold text-center py-1.5 shadow-lg">
-        COMMUNITY HEALTH INSPECTOR PROGRAM - GOVERNMENT OF THE PUNJAB
+      {/* Footer Bar - CLEAR TEXT */}
+      <div className="absolute bottom-0 left-0 right-0 bg-emerald-900 text-white text-[11px] font-black text-center py-2 tracking-wider uppercase">
+        Community Health Inspector Program • Govt of Punjab
       </div>
     </div>
   </div>
@@ -393,18 +404,18 @@ const IDCardFront = ({ employee, qrCode }) => (
 const IDCardBack = ({ employee }) => (
   <div>
     <h3 className="text-lg font-bold text-gray-700 mb-4">BACK SIDE</h3>
-    <div id="id-card-back" style={{width:'646px',height:'408px'}} className="relative bg-gradient-to-br from-white via-gray-50 to-white border-2 border-gray-300 rounded-lg overflow-hidden shadow-2xl">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white text-center py-2 shadow-md">
-        <div className="text-[14px] font-bold tracking-wide">COMMUNITY HEALTH INSPECTOR PROGRAM</div>
-        <div className="text-[8px]">Health & Population Department - Government of the Punjab</div>
+    <div id="id-card-back" style={{width:'646px',height:'408px'}} className="relative bg-white border-4 border-emerald-800 rounded-xl overflow-hidden shadow-2xl">
+      {/* Header - CLEAR */}
+      <div className="bg-emerald-900 text-white text-center py-3 border-b-4 border-emerald-600">
+        <div className="text-[13px] font-black tracking-widest uppercase">Community Health Inspector</div>
+        <div className="text-[8px] font-semibold mt-0.5">Health & Population Department • Government of Punjab</div>
       </div>
       
       {/* Main Content */}
-      <div className="p-4 text-[10px] leading-tight relative" style={{height:'calc(408px - 64px)'}}>
-        {/* Background Watermark - Punjab Logo */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
-          <img src={GOVT_STAMP} alt="Watermark" className="h-64 w-64" crossOrigin="anonymous" />
+      <div className="p-4 relative" style={{height:'calc(408px - 88px)'}}>
+        {/* Background Watermark - Subtle */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-3 pointer-events-none">
+          <img src={GOVT_STAMP} alt="Watermark" className="h-48 w-48 grayscale" crossOrigin="anonymous" />
         </div>
         
         <div className="relative z-10 grid grid-cols-2 gap-4 h-full">
@@ -456,45 +467,48 @@ const IDCardBack = ({ employee }) => (
           
           {/* Right Column */}
           <div className="space-y-3 flex flex-col">
-            {/* Assigned Office */}
-            <div className="bg-gradient-to-br from-emerald-50 to-white p-3 rounded-lg border-2 border-emerald-200 shadow-md">
-              <div className="bg-gradient-to-r from-emerald-800 to-emerald-700 text-white text-[11px] font-bold px-2 py-1 rounded mb-2 shadow">
-                🏢 ASSIGNED OFFICE
+            {/* Assigned Office - CLEAR */}
+            <div className="bg-blue-50 p-3 rounded-lg border-2 border-blue-300 shadow-md">
+              <div className="flex items-center gap-2 bg-blue-800 text-white text-[11px] font-bold px-2 py-1.5 rounded mb-2">
+                <span className="text-[16px]">🏢</span>
+                <span className="uppercase tracking-wide">Assigned Office</span>
               </div>
-              <div className="text-center bg-white p-2 rounded border border-emerald-100">
-                <div className="text-[28px] mb-1">🏛️</div>
-                <div className="text-[12px] font-extrabold text-emerald-900">{employee.uc_office}</div>
-                <div className="text-[10px] text-gray-700 font-semibold">{employee.uc}</div>
-                <div className="text-[10px] text-gray-700 font-semibold">District {employee.district}</div>
+              <div className="text-center bg-white p-3 rounded-md border border-blue-200">
+                <div className="text-[28px] mb-2">🏛️</div>
+                <div className="text-[13px] font-black text-blue-900 leading-tight">{employee.uc_office}</div>
+                <div className="text-[10px] text-gray-700 font-semibold mt-1">{employee.uc}</div>
+                <div className="text-[9px] text-gray-600 font-medium">District {employee.district}</div>
               </div>
             </div>
             
-            {/* Deputy Signature & Stamp */}
-            <div className="bg-gradient-to-br from-blue-50 to-white p-3 rounded-lg border-2 border-blue-200 shadow-md flex flex-col items-center justify-center flex-1">
-              <div className="bg-gradient-to-r from-blue-700 to-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded mb-2 shadow">
-                ✍️ AUTHORIZED BY
+            {/* Deputy Signature - PROPER SIZE & CLEAR */}
+            <div className="bg-gradient-to-br from-gray-50 to-white p-4 rounded-lg border-2 border-gray-300 shadow-md flex flex-col items-center justify-center flex-1">
+              <div className="flex items-center gap-2 bg-gray-700 text-white text-[10px] font-bold px-3 py-1.5 rounded mb-3">
+                <span className="text-[14px]">✍️</span>
+                <span className="uppercase tracking-wide">Authorized By</span>
               </div>
-              {/* Transparent Deputy Signature */}
-              <div className="bg-white p-2 rounded-lg border-2 border-blue-300 shadow-inner mb-2">
+              {/* Deputy Signature - PROPER SIZE */}
+              <div className="bg-white p-3 rounded-lg border-2 border-gray-400 shadow-inner mb-2 flex items-center justify-center" style={{width:'160px', height:'60px'}}>
                 <img 
                   src={DEPUTY_SIGNATURE} 
                   alt="Deputy Signature" 
-                  className="h-20 w-auto object-contain" 
+                  className="max-w-full max-h-full object-contain" 
                   crossOrigin="anonymous" 
                 />
               </div>
-              <div className="text-[9px] font-bold text-blue-900 text-center leading-tight">
+              <div className="text-[10px] font-black text-gray-900 text-center leading-tight uppercase">
                 Deputy District Health Officer
               </div>
-              <div className="text-[8px] text-gray-600 text-center">District Health Authority Lahore</div>
+              <div className="text-[8px] text-gray-600 text-center font-semibold">District Health Authority, Lahore</div>
             </div>
           </div>
         </div>
       </div>
       
-      {/* Footer */}
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white text-[10px] font-bold text-center py-2 flex items-center justify-center gap-2 shadow-lg">
-        <span>⚕️ SERVING COMMUNITIES • IMPROVING HEALTH • BUILDING A BETTER FUTURE</span>
+      {/* Footer - CLEAR */}
+      <div className="absolute bottom-0 left-0 right-0 bg-emerald-900 text-white text-[11px] font-black text-center py-2 flex items-center justify-center gap-2 border-t-4 border-emerald-600 tracking-wider uppercase">
+        <span>⚕️</span>
+        <span>Serving Communities • Improving Health • Better Future</span>
         <span className="text-[16px]">🇵🇰</span>
       </div>
     </div>
