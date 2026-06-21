@@ -310,7 +310,7 @@ const IDCardFront = ({ employee, qrCode }) => (
         {/* Header */}
         <div className="flex items-start justify-between mb-2">
           <div className="flex-1">
-            <div className="text-[11px] font-bold text-gray-900 mb-0.5">COMMUNITY HEALTH INSPECTOR (LHV)</div>
+            <div className="text-[11px] font-bold text-gray-900 mb-0.5">COMMUNITY HEALTH INSPECTOR</div>
             <div className="text-[8px] text-gray-700 font-medium">HEALTH & POPULATION DEPARTMENT</div>
             <div className="bg-emerald-800 inline-block px-2 py-0.5 rounded text-white text-[6px] font-bold mt-1">
               GOVERNMENT OF THE PUNJAB
