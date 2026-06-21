@@ -121,15 +121,15 @@ const EmployeeProfile = () => {
         <div className="bg-gradient-to-r from-emerald-600 to-emerald-800 rounded-2xl overflow-hidden shadow-2xl">
           <div className="relative">
             <img 
-              src="https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/9d6jybgt_17819792194064541112565481289449.jpg" 
-              alt="CM Punjab Community Health Inspector Program" 
-              className="w-full h-64 object-cover opacity-90"
+              src="https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/s5kcxsgc_17818944004438555212637054530560.jpg" 
+              alt="CM Punjab Community Health Inspector Program - وزیراعلیٰ پنجاب" 
+              className="w-full h-64 object-cover"
               crossOrigin="anonymous"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/90 via-emerald-900/50 to-transparent flex items-end">
+            <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/80 via-transparent to-transparent flex items-end">
               <div className="p-6 text-white">
                 <h3 className="text-2xl md:text-3xl font-bold mb-2">وزیراعلیٰ پنجاب • Community Health Inspector Program</h3>
-                <p className="text-emerald-100 text-sm md:text-base">رابطہ بہتر بنائیے، بہتر صحت کی خدمات • Building stronger, healthier communities across Punjab</p>
+                <p className="text-emerald-100 text-sm md:text-base">رہبر بہتر صحت کی، بہتر زندگی کا آغاز • Building stronger, healthier communities</p>
               </div>
             </div>
           </div>
