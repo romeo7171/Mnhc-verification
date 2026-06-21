@@ -121,8 +121,8 @@ const EmployeeProfile = () => {
         <div className="bg-gradient-to-r from-emerald-600 to-emerald-800 rounded-2xl overflow-hidden shadow-2xl">
           <div className="relative">
             <img 
-              src="https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/s5kcxsgc_17818944004438555212637054530560.jpg" 
-              alt="CM Punjab Community Health Inspector Program - وزیراعلیٰ پنجاب" 
+              src="https://customer-assets.emergentagent.com/job_hr-connect-41/artifacts/7yljyzkw_17818915849655524791343419504842.jpg" 
+              alt="CM Punjab Community Health Inspector Program - وزیراعلیٰ پنجاب کمیونٹی ہیلتھ انسپکٹر پروگرام" 
               className="w-full h-64 object-cover"
               crossOrigin="anonymous"
             />
